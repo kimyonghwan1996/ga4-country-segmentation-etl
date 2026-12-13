@@ -1,0 +1,21 @@
+project_id: "YOUR_GCP_PROJECT_ID"
+location: "US"
+
+source:
+  project: "bigquery-public-data"
+  dataset: "ga4_obfuscated_sample_ecommerce"
+  table_prefix: "events_"
+  start_date: "2020-11-01"
+  end_date: "2021-01-31"
+
+target:
+  raw_dataset: "ga4_raw"
+  staging_dataset: "ga4_staging"
+  mart_dataset: "ga4_mart"
+
+segmentation:
+  min_country_users: 30
+
+bigquery:
+  # null이면 제한 없음. 비용 통제를 원하면 예: 10000000000 = 10GB
+  max_bytes_billed: null
