@@ -1,0 +1,20 @@
+name: ga4_segmentation
+version: "0.1.0"
+profile: ga4_segmentation
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+vars:
+  start_date: "2020-11-01"
+  end_date: "2021-01-31"
+  min_country_users: 30
+
+models:
+  ga4_segmentation:
+    +materialized: table
+    raw:
+      +schema: ga4_raw
+    staging:
+      +schema: ga4_staging
+    mart:
+      +schema: ga4_mart

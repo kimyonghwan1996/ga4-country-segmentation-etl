@@ -166,6 +166,27 @@ ga4-etl --config config.yaml --steps mart
 ga4-etl --config config.yaml --steps mart --print-sql
 ```
 
+## 8-1. dbt로 실행 (권장)
+
+같은 모델을 `dbt/` 아래 dbt 프로젝트로도 제공합니다. SQL 본문은 Python CLI 버전과 동일하고, 실행 순서는 `ref()` 의존 관계로 자동 결정됩니다.
+
+```bash
+pip install dbt-bigquery
+cd dbt
+cp profiles.example.yml profiles.yml   # project 값을 본인 GCP 프로젝트로 수정
+dbt build --profiles-dir .             # raw → staging → mart 생성 + 테스트
+dbt run-operation country_kmeans --profiles-dir .   # 선택: BigQuery ML K-means
+```
+
+| 항목 | Python CLI (`ga4-etl`) | dbt (`dbt/`) |
+|---|---|---|
+| 실행 순서 | `sql_runner.py`에 파일 순서를 직접 기록 | `ref()`로 자동 결정 |
+| 일부만 실행 | `--steps mart` | `dbt build --select mart` 또는 `--select country_features+` |
+| 기간·기준값 | `config.yaml` | `--vars '{start_date: "2020-11-01", end_date: "2020-11-30"}'` |
+| 데이터 테스트 | 없음 | `not_null`, `unique`, `accepted_values` 19개 |
+| 문서·계보 | README의 다이어그램 | `dbt docs generate` |
+| 비용 확인 | `--dry-run` (스캔 바이트 출력) | profile의 `maximum_bytes_billed`로 상한 |
+
 ## 9. 결과 확인 SQL
 
 ```sql

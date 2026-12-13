@@ -1,0 +1,12 @@
+# cp profiles.example.yml profiles.yml  (profiles.yml is git-ignored)
+ga4_segmentation:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth            # gcloud auth application-default login
+      project: YOUR_GCP_PROJECT_ID
+      dataset: ga4_mart        # default; each layer overrides it in dbt_project.yml
+      location: US
+      threads: 4
+      # maximum_bytes_billed: 10000000000   # 10GB cost cap

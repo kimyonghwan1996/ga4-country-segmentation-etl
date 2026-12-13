@@ -1,0 +1,64 @@
+version: 2
+models:
+  - name: raw_events
+    description: GA4 원본 이벤트 + 적재 메타데이터 (ga4_raw.events)
+    columns:
+      - name: event_dt
+        tests: [not_null]
+  - name: stg_events
+    description: 이벤트 단위 평탄화
+    columns:
+      - name: event_key
+        tests: [not_null]
+      - name: session_key
+        tests: [not_null]
+  - name: stg_items
+    description: 아이템 단위 평탄화
+  - name: stg_sessions
+    description: 세션 단위 요약
+    columns:
+      - name: session_key
+        tests: [not_null]
+  - name: country_daily
+    description: 국가별 일자별 지표
+  - name: country_features
+    description: 국가별 세그먼트용 feature
+    columns:
+      - name: country
+        tests: [not_null, unique]
+  - name: country_segments
+    description: 규칙 기반 국가 세그먼트
+    columns:
+      - name: country
+        tests: [not_null, unique]
+      - name: country_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['핵심 수익 시장', '관심 높지만 구매 낮은 시장', '결제 누수 시장', '소규모 고효율 시장', '탐색형 시장', '관찰 필요 시장']
+  - name: country_segment_summary
+    description: 국가 세그먼트별 요약
+    columns:
+      - name: country_segment
+        tests: [not_null, unique]
+  - name: user_country_features
+    description: 유저별 행동 feature + 국가 내 상대점수 + 국가 가중치
+    columns:
+      - name: user_pseudo_id
+        tests: [not_null, unique]   # 유저당 주요 접속 국가 1행
+  - name: user_segments
+    description: 국가 가중치 기반 유저 세그먼트
+    columns:
+      - name: user_pseudo_id
+        tests: [not_null, unique]
+      - name: user_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['VIP 구매 고객', '구매 경험 고객', '결제 직전 이탈 고객', '고잠재 장바구니 고객', '탐색 고관여 고객', '신규 저관여 고객', '고잠재 관찰 고객', '저우선순위 고객']
+      - name: potential_grade
+        tests:
+          - accepted_values:
+              values: ['High', 'Medium', 'Low']
+  - name: user_segment_summary
+    description: 국가/시장/유저 세그먼트별 요약
